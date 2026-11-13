@@ -236,7 +236,7 @@ public class Label : UIElement<Label>
             child.UpdateLayout(Content);
     }
 
-    public override void Draw(SpriteBatcher batcher, FrameTime frameTime)
+    protected override void Draw(SpriteBatcher batcher, FrameTime frameTime)
     {
         Font font = Font ?? Game.Instance?.Font;
 
@@ -250,9 +250,6 @@ public class Label : UIElement<Label>
             if (Clip)
                 Clips.Pop(batcher);
         }
-
-        foreach (var child in Children)
-            child.Draw(batcher, frameTime);
     }
 
     private float ComputeScale(Font font, float width, float height)

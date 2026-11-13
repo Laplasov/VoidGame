@@ -139,7 +139,7 @@ public class Panel : UIElement<Panel>
         }
     }
 
-    public override void Draw(SpriteBatcher batcher, FrameTime frameTime)
+    protected override void Draw(SpriteBatcher batcher, FrameTime frameTime)
     {
         var borderRect = Bounds;
         var paddingRect = new Rect2(
@@ -171,10 +171,6 @@ public class Panel : UIElement<Panel>
         Fill(batcher, borderRect, Fills.BorderColor, paddingRect, borderRadii, paddingRadii);
         Fill(batcher, paddingRect, Fills.PaddingColor, Content, paddingRadii, contentRadii);
         Fill(batcher, Content, Fills.ContentColor, Rect2.Empty, contentRadii, default); // Draw all children
-        foreach (var child in Children)
-        {
-            child.Draw(batcher, frameTime);
-        }
     }
 
     private static Vect4 ResolveCorners(UiFill fill, Vect4 fallback) =>

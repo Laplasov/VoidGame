@@ -1,3 +1,5 @@
+using Void.Engine;
+using Void.Engine.Assets.Loaders;
 using Void.Engine.Graphics;
 using Void.Engine.Systems;
 using VoidGame.Shaders;
@@ -20,6 +22,26 @@ public class Box : UIElement<Box>
 
     public void SetContent(Rect2 content) => Content = content;
 
+    public Box SetImageSize(Texture image, float scale = 1f)
+    {
+        var viewport = GameSettings.Instance.Viewport;
+        Size = new Vect2(
+            (image.Bounds.Width * scale) / viewport.X,
+            (image.Bounds.Height * scale) / viewport.Y
+        );
+
+        return this;
+    }
+
+    public Box SetSquareWidth(float widthFraction)
+    {
+        var viewport = GameSettings.Instance.Viewport;
+        float heightFraction = widthFraction * (viewport.X / viewport.Y);
+
+        Size = new Vect2(widthFraction, heightFraction);
+        return this;
+    }
+
     public override void UpdateLayout(Rect2 parentContent)
     {
         float w = Size.X * parentContent.Width;
@@ -34,12 +56,9 @@ public class Box : UIElement<Box>
             child.UpdateLayout(Content);
     }
 
-    public override void Draw(SpriteBatcher batcher, FrameTime frameTime)
+    protected override void Draw(SpriteBatcher batcher, FrameTime frameTime)
     {
         FillRect(batcher, Bounds, Fill);
-
-        foreach (var child in Children)
-            child.Draw(batcher, frameTime);
     }
 
     protected static void FillRect(SpriteBatcher batcher, Rect2 rect, UiFill fill)

@@ -91,7 +91,7 @@ public class Grid : UIElement<Grid>
     }
 
     /// <summary>Same as Add(child), so the generic AddChild keeps working and fills the next free cell.</summary>
-    public new Grid AddChild(UIElement child) => Add(child);
+    //public new Grid AddChild(UIElement child) => Add(child);
 
     public bool TryAdd(UIElement child, int row, int column, int rowSpan = 1, int columnSpan = 1)
     {
@@ -115,8 +115,8 @@ public class Grid : UIElement<Grid>
 
         _placements.Add(placement);
         _byChild[child] = placement;
-        Children.Add(child);
-
+        //Children.Add(child);
+        base.AddChild(child);
         // Children size themselves as a fraction of their cell. Zero would make them invisible.
         if (child.Size == Vect2.Zero)
             child.Size = new Vect2(1f, 1f);
@@ -222,9 +222,9 @@ public class Grid : UIElement<Grid>
         return SnapToPixels ? MathF.Round(edge) : edge;
     }
 
-    public override void Draw(SpriteBatcher batcher, FrameTime frameTime)
+    public override void ChildrenDraw(SpriteBatcher batcher, FrameTime frameTime)
     {
         foreach (var p in _placements)
-            p.Child.Draw(batcher, frameTime);
+            p.Child.OnDraw(batcher, frameTime);
     }
 }

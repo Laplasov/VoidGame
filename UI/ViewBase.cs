@@ -61,17 +61,19 @@ public class ViewBase
             CurrentFocusIndex = CurrentRootFocusIndex;
 
         foreach (UiIcon icon in IconList)
-            UpdateExtension(frameTime);
+            icon.Update(frameTime);
+
+        UpdateExtension(frameTime);
     }
 
     protected virtual void UpdateExtension(FrameTime frameTime) { }
 
     public virtual void OnDraw(SpriteBatcher batcher, FrameTime frameTime)
     {
-        RootElement.Draw(batcher, frameTime);
+        RootElement.OnDraw(batcher, frameTime);
         if (IsHoverBoxActive)
-            HoverBoxElement.Draw(batcher, frameTime);
+            HoverBoxElement.OnDraw(batcher, frameTime);
         if (IsFocusBoxActive && UIElement.OnFocuse != null)
-            FocusBoxElement.Draw(batcher, frameTime);
+            FocusBoxElement.OnDraw(batcher, frameTime);
     }
 }

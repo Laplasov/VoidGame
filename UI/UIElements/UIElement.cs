@@ -34,20 +34,30 @@ public abstract class UIElement
     }
 
     public abstract void UpdateLayout(Rect2 parentContent);
-    public abstract void Draw(SpriteBatcher batcher, FrameTime frameTime);
+
+    protected virtual void Draw(SpriteBatcher batcher, FrameTime frameTime) { }
+
+    public void OnDraw(SpriteBatcher batcher, FrameTime frameTime)
+    {
+        if (Visible)
+        {
+            Draw(batcher, frameTime);
+            ChildrenDraw(batcher, frameTime);
+        }
+    }
 
     public virtual void ChildrenDraw(SpriteBatcher batcher, FrameTime frameTime)
     {
         foreach (var child in Children)
         {
-            child.Draw(batcher, frameTime);
+            child.OnDraw(batcher, frameTime);
         }
     }
 
     public virtual UIElement TargetUpdate(TargetPack mouse)
     {
         bool isInside = mouse.IsInside(Bounds);
-        if (!isInside)
+        if (!isInside || !Visible || Disabled)
             return null;
 
         // Check children in REVERSE order (last added = drawn on top).

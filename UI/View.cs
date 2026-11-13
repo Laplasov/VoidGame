@@ -39,15 +39,32 @@ public class View : ViewBase
     private Label _text = CreateText();
     private Label _scrollText = CreateText();
 
+    private Bar _bar;
+
     public View()
     {
         RedBoy = Color.Red.ToFill().Add(_sky);
+
+        var toggle = new Toggle(new Box(), new Box().SetFill(Color.Green));
+        toggle.Flip();
+        //
+        _bar = new Bar(StackDirection.Horizontal)
+            .SetMode(BarMode.Clip)
+            .Add(new Box().SetFill(RedBoy), 0.3f)
+            .Add(new Box().SetFill(Color.Black))
+            .SetReversed();
+
+        var volume = new ScrollBar { Direction = StackDirection.Horizontal, VisibleRatio = 0.1f };
+
         var grid = new Grid(rows: 6, columns: 6)
             .SetGap(2f)
             .SetPadding(3f)
             .Add(new Panel().AddChild(_text), row: 0, column: 0, rowSpan: 2, columnSpan: 2) // takes 4 cells
             .Add(new Panel(), row: 0, column: 2, columnSpan: 3)
-            .Add(new Panel(), row: 1, column: 2, rowSpan: 2, columnSpan: 4);
+            .Add(new Panel(), row: 1, column: 2, rowSpan: 2, columnSpan: 4)
+            .Add(toggle, row: 3, column: 0, rowSpan: 1, columnSpan: 1)
+            .Add(_bar, row: 3, column: 1, rowSpan: 1, columnSpan: 3)
+            .Add(volume, row: 4, column: 1, rowSpan: 1, columnSpan: 3);
 
         _panel = new Panel()
             .SetSize(new Vect2(0.5f, 0.5f))
@@ -64,28 +81,46 @@ public class View : ViewBase
 
         _scrollTest.AddChild(_scroller);
 
-        _scroller.ScrollSpace = new Vect2(100f, 300f);
+        _scroller.ScrollSpace = new Vect2(300f, 300f);
         var panelFoScroll = new Panel()
             .SetSize(new Vect2(1f, 1f))
             .SetFills(Color.Blue, Color.Black, Color.Cyan, RedBoy);
-
+        _scroller.SetBars(vertical: true, horizontal: true);
         _scroller.AddChild(_scrollText);
 
         _panel.Index = 2;
         _scrollTest.Index = 1;
 
-        var icon = Color
-            .White.ToFill()
-            .SetImage(image: AssetManager.Instance.Load<Texture>("bird.png"), mode: ScaleMode.Fit);
+        var imageBird = AssetManager.Instance.Load<Texture>("bird.png");
+        var icon = Color.White.ToFill().SetImage(image: imageBird, mode: ScaleMode.Fit);
 
-        icon.Image.ImageSource = new Rect2(0, 0, 32f, 32f);
+        //icon.Image.ImageSource = new Rect2(0, 0, 32f, 32f);
+        icon.Image.FrameGrid = new Vect2(3, 4);
+        icon.Image.EndFrame = icon.Image.FrameGrid;
 
-        var slot = new Box().SetFill(icon);
-        slot.Size = new Vect2(0.2f, 0.2f);
+        IconList.Add(icon.Image);
+
+        var slot = new Box()
+            .SetFill(icon)
+            .SetImageSize(imageBird, scale: 0.3f)
+            .SetSquareWidth(0.1f);
+        slot.SetHoverable(true);
+
+        var menu = new UiStack(StackDirection.Vertical)
+            .SetItemSize(0.1f)
+            .SetGap(0f)
+            .SetAlign(StackAlign.Center)
+            .Add(new Panel().AddChild(new Label("New game")))
+            .Add(new Panel().AddChild(new Label("Load")))
+            .Add(new Panel().AddChild(new Label("Quit")), size: 0.3f);
+
+        menu.Size = new Vect2(0.2f, 1f);
+        menu.Hoverable = true;
 
         RootElement.AddChild(_panel);
         RootElement.AddChild(_scrollTest);
         RootElement.AddChild(slot);
+        RootElement.AddChild(menu);
     }
 
     protected override void UpdateExtension(FrameTime frameTime)
@@ -95,6 +130,7 @@ public class View : ViewBase
             CurrentFocusIndex--;
         if (actions.IsJustPressed("Down"))
             CurrentFocusIndex++;
-        // _scroller.ScrollBy(new Vect2(0, Delta));
+
+        _bar.SetValue(0, LimitDelta);
     }
 }

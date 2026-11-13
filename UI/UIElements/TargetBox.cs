@@ -27,7 +27,7 @@ public class TargetBox : Box
         return this;
     }
 
-    public override void Draw(SpriteBatcher batcher, FrameTime frameTime)
+    protected override void Draw(SpriteBatcher batcher, FrameTime frameTime)
     {
         if (Target == null)
             return;

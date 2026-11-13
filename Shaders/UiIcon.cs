@@ -7,7 +7,6 @@ public enum ScaleMode
 {
     Stretch,
     Fit,
-    Cover,
 }
 
 public class UiIcon

@@ -14,12 +14,6 @@ public class Root : UIElement<Root>
             child.UpdateLayout(Content);
     }
 
-    public override void Draw(SpriteBatcher batcher, FrameTime frameTime)
-    {
-        foreach (var child in Children)
-            child.Draw(batcher, frameTime);
-    }
-
     public override UIElement TargetUpdate(TargetPack mouse)
     {
         var hit = base.TargetUpdate(mouse);

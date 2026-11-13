@@ -9,10 +9,11 @@ public class ScrollView : UIElement<ScrollView>
     public ScrollView()
     {
         Size = new Vect2(1f, 1f);
-        ScrollTool = new ScrollBar();
+        VerticalTool = new ScrollBar { Direction = StackDirection.Vertical };
+        HorizontalTool = new ScrollBar { Direction = StackDirection.Horizontal };
     }
 
-    public ScrollBar ScrollTool { get; set; }
+    public ScrollBar VerticalTool { get; set; }
 
     public Vect2 Offset { get; set; }
 
@@ -20,17 +21,22 @@ public class ScrollView : UIElement<ScrollView>
 
     public void ScrollBy(Vect2 delta) => ScrollTo(Offset + delta);
 
-    public void SetThumbFill(UiFill fill) => ScrollTool.Thumb.Fill = fill;
+    public void SetThumbFill(UiFill fill)
+    {
+        VerticalTool.Thumb.Fill = fill;
+        HorizontalTool.Thumb.Fill = fill;
+    }
 
-    public void SetBarFill(UiFill fill) => ScrollTool.Fill = fill;
+    public void SetBarFill(UiFill fill)
+    {
+        VerticalTool.Fill = fill;
+        HorizontalTool.Fill = fill;
+    }
 
     public override bool Hoverable { get; set; } = false;
 
     public Vect2 ScrollSpace { get; set; }
     public bool AutoHeight { get; set; }
-
-    private bool _isDragging = false;
-    private Vect2 _draggingLastPosition = Vect2.Zero;
 
     public ScrollView SetAutoHeight(bool auto = true)
     {
@@ -38,46 +44,44 @@ public class ScrollView : UIElement<ScrollView>
         return this;
     }
 
+    public ScrollBar HorizontalTool { get; set; }
+    public bool ShowVerticalBar { get; set; } = false;
+    public bool ShowHorizontalBar { get; set; } = false;
+
+    public float BarThickness { get; set; } = 0.05f;
+
+    public ScrollView SetBars(bool vertical = true, bool horizontal = false)
+    {
+        ShowVerticalBar = vertical;
+        ShowHorizontalBar = horizontal;
+        return this;
+    }
+
     public override UIElement TargetUpdate(TargetPack mouse)
     {
+        if (!Visible || Disabled)
+            return null;
         bool isInside = mouse.IsInside(Bounds);
-        bool overThumb = mouse.IsInside(ScrollTool.Thumb.Bounds);
-        bool isMouseDown = mouse.IsMouseDown;
 
-        if (!isMouseDown)
-            _isDragging = false;
+        var barHitV = ShowVerticalBar ? VerticalTool.TargetUpdate(mouse) : null;
+        var barHitH = ShowHorizontalBar ? HorizontalTool.TargetUpdate(mouse) : null;
 
-        if (_isDragging)
+        if (VerticalTool.IsDragging)
         {
-            // 1. How much the mouse moved this frame
-            float mouseDeltaY = mouse.ScaledPosition.Y - _draggingLastPosition.Y;
-
-            // 2. Convert screen pixels to content offset pixels
-            float trackHeight = ScrollTool.Bounds.Height;
-            float thumbHeight = trackHeight * ScrollTool.VisibleRatio;
-            float maxTravel = trackHeight - thumbHeight;
             float maxY = MathF.Max(0f, ScrollSpace.Y - Content.Height);
-
-            float offsetDelta = (maxTravel > 0) ? (mouseDeltaY / maxTravel) * maxY : 0;
-
-            // 3. Apply the converted delta to the Offset
-            var newPosition = new Vect2(Offset.X, Offset.Y + offsetDelta);
-            ScrollTo(newPosition);
-
-            _draggingLastPosition = mouse.ScaledPosition;
+            ScrollTo(new Vect2(Offset.X, VerticalTool.Value * maxY));
         }
-
-        if (!_isDragging && isMouseDown && overThumb)
+        if (HorizontalTool.IsDragging)
         {
-            _isDragging = true;
-            _draggingLastPosition = mouse.ScaledPosition;
+            float maxX = MathF.Max(0f, ScrollSpace.X - Content.Width);
+            ScrollTo(new Vect2(HorizontalTool.Value * maxX, Offset.Y));
         }
 
         if (!Content.Contains(mouse.ScaledPosition))
             return isInside && Hoverable ? this : null;
 
         // The bar is drawn on top of the content, so it gets the first chance
-        return ScrollTool.TargetUpdate(mouse) ?? base.TargetUpdate(mouse);
+        return barHitV ?? barHitH ?? base.TargetUpdate(mouse);
     }
 
     public override void UpdateLayout(Rect2 parentContent)
@@ -97,7 +101,7 @@ public class ScrollView : UIElement<ScrollView>
             float maxH = 0f;
             foreach (var child in Children)
             {
-                if (child == ScrollTool)
+                if (child == VerticalTool)
                     continue;
                 float h = child.MeasureHeight(spaceX);
                 if (h > maxH)
@@ -115,13 +119,20 @@ public class ScrollView : UIElement<ScrollView>
             MathF.Min(MathF.Max(0f, Offset.Y), maxY)
         );
 
-        // Pass the scroll state to the ScrollTool (no binding, just a function call)
-        ScrollTool.SetScrollState(maxY, Offset.Y);
-        ScrollTool.VisibleRatio = ScrollSpace.Y > 0 ? Content.Height / ScrollSpace.Y : 1f;
+        float vThick = BarThickness;
+        float hThick = Content.Height > 0 ? BarThickness * Content.Width / Content.Height : 0f;
+        float vLength = ShowHorizontalBar ? 1f - hThick : 1f;
+        float hLength = ShowVerticalBar ? 1f - vThick : 1f;
 
-        // Layout the ScrollTool
-        ScrollTool.SetSize(new Vect2(0.05f, 1f)).SetPosition(new Vect2(0.95f, 0f));
-        ScrollTool.UpdateLayout(Content);
+        VerticalTool.SetScrollState(maxY, Offset.Y);
+        VerticalTool.VisibleRatio = ScrollSpace.Y > 0 ? Content.Height / ScrollSpace.Y : 1f;
+        VerticalTool.SetSize(new Vect2(vThick, vLength)).SetPosition(new Vect2(1f - vThick, 0f));
+        VerticalTool.UpdateLayout(Content);
+
+        HorizontalTool.SetScrollState(maxX, Offset.X);
+        HorizontalTool.VisibleRatio = ScrollSpace.X > 0 ? Content.Width / ScrollSpace.X : 1f;
+        HorizontalTool.SetSize(new Vect2(hLength, hThick)).SetPosition(new Vect2(0f, 1f - hThick));
+        HorizontalTool.UpdateLayout(Content);
 
         // Layout children
         var scrollSpace = new Rect2(
@@ -133,23 +144,26 @@ public class ScrollView : UIElement<ScrollView>
 
         foreach (var child in Children)
         {
-            if (child == ScrollTool)
+            if (child == VerticalTool)
                 continue;
             child.UpdateLayout(scrollSpace);
         }
     }
 
-    public override void Draw(SpriteBatcher batcher, FrameTime frameTime)
+    public override void ChildrenDraw(SpriteBatcher batcher, FrameTime frameTime)
     {
         Clips.Push(batcher, Content);
         foreach (var child in Children)
         {
-            if (child == ScrollTool)
+            if (child == VerticalTool)
                 continue;
-            child.Draw(batcher, frameTime);
+            child.OnDraw(batcher, frameTime);
         }
         Clips.Pop(batcher);
 
-        ScrollTool.Draw(batcher, frameTime);
+        if (ShowVerticalBar)
+            VerticalTool.OnDraw(batcher, frameTime);
+        if (ShowHorizontalBar)
+            HorizontalTool.OnDraw(batcher, frameTime);
     }
 }
