@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("VoidGame")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4fe1588f72672871d4ade860ac21ccf2a577c136")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f2c94259aed9cd3bbc79707ba59a04ba342d9416")]
 [assembly: System.Reflection.AssemblyProductAttribute("VoidGame")]
 [assembly: System.Reflection.AssemblyTitleAttribute("VoidGame")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

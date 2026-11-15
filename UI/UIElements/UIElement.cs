@@ -17,14 +17,13 @@ public abstract class UIElement
     public Rect2 Content { get; protected set; }
     public Rect2 Bounds { get; protected set; }
 
+    public virtual bool Clickable { get; set; } = false;
     public virtual bool Hoverable { get; set; } = true;
     public virtual bool Visible { get; set; } = true;
     public virtual bool Disabled { get; set; } = false;
 
     protected List<UIElement> Children = new List<UIElement>();
 
-    public Action<UIElement> OnClick { get; set; }
-    public static UIElement OnFocuse = null;
     public int Index { get; set; } = -1;
 
     public void AddChild(UIElement child)
@@ -69,9 +68,6 @@ public abstract class UIElement
                 return hit; // A child was hit! Return it immediately.
         }
 
-        if (mouse.IsMouseDown)
-            OnClick?.Invoke(this);
-
         return isInside && Hoverable ? this : null;
     }
 
@@ -97,6 +93,31 @@ public abstract class UIElement
         foreach (var child in Children)
             max = Math.Max(max, child.MaxIndex());
         return max;
+    }
+
+    public virtual UIElement HitTest(Vect2 mousePos)
+    {
+        if (!Visible || Disabled)
+            return null;
+
+        bool isInside =
+            mousePos.X >= Bounds.X
+            && mousePos.X <= Bounds.X + Bounds.Width
+            && mousePos.Y >= Bounds.Y
+            && mousePos.Y <= Bounds.Y + Bounds.Height;
+
+        if (!isInside)
+            return null;
+
+        // Check children in REVERSE order (topmost first)
+        for (int i = Children.Count - 1; i >= 0; i--)
+        {
+            var hit = Children[i].HitTest(mousePos);
+            if (hit != null)
+                return hit;
+        }
+
+        return Clickable ? this : null;
     }
 
     protected Vect2 CheckPercentage(Vect2 percentage)
