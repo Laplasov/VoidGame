@@ -88,8 +88,11 @@ public class View : ViewBase
         _scroller.SetBars(vertical: true, horizontal: true);
         _scroller.AddChild(_scrollText);
 
-        _panel.Index = 2;
-        _scrollTest.Index = 1;
+        _panel.Index = new FocusIndex(FocusIndex.DefaultGroup, 1);
+        _scrollTest.Index = new FocusIndex(FocusIndex.DefaultGroup, 2);
+        
+        _panel.Clickable = true;
+        _scrollTest.Clickable = true;
 
         var imageBird = AssetManager.Instance.Load<Texture>("bird.png");
         var icon = Color.White.ToFill().SetImage(image: imageBird, mode: ScaleMode.Fit);
@@ -105,6 +108,8 @@ public class View : ViewBase
             .SetImageSize(imageBird, scale: 0.3f)
             .SetSquareWidth(0.1f);
         slot.SetHoverable(true);
+        slot.Clickable = true;
+        slot.Markable = true;
 
         var menu = new UiStack(StackDirection.Vertical)
             .SetItemSize(0.1f)
@@ -117,20 +122,31 @@ public class View : ViewBase
         menu.Size = new Vect2(0.2f, 1f);
         menu.Hoverable = true;
 
+        RootElement.AddChild(menu);
         RootElement.AddChild(_panel);
         RootElement.AddChild(_scrollTest);
         RootElement.AddChild(slot);
-        RootElement.AddChild(menu);
     }
 
     protected override void UpdateExtension(FrameTime frameTime)
     {
         var actions = InputAction.GetState();
         if (actions.IsJustPressed("Up"))
-            CurrentFocusIndex--;
+            FocusNext(1);
         if (actions.IsJustPressed("Down"))
-            CurrentFocusIndex++;
-
+            FocusNext(-1);
+            
+            
         _bar.SetValue(0, LimitDelta);
+        
+        Click(ClickTarget.Hovered, Target.IsMouseDown);
+        Click(ClickTarget.Focused, actions.IsPressed("Space"));
+    }
+    
+    protected override void Announce(UIElement element, TargetEnum state) 
+    {
+        Console.WriteLine($"[UI Event] {element.GetType().Name}{element.Index.Value} -> {state}");
+        if(state == TargetEnum.Up)
+            ToggleMarker(element);
     }
 }

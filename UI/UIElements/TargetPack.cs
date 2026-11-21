@@ -7,10 +7,12 @@ namespace VoidGame.UI;
 public readonly struct TargetPack
 {
     public MouseState State { get; }
+    public bool IsMarkerBoxActive { get; }
 
-    public TargetPack(MouseState state)
+    public TargetPack(MouseState state, bool isMarkerBoxActive)
     {
         State = state;
+        IsMarkerBoxActive = isMarkerBoxActive;
     }
 
     // Raw window position

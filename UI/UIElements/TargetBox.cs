@@ -69,4 +69,15 @@ public class TargetBox : Box
         batcher.Flush();
         batcher.ClearShader();
     }
+    public TargetBox Clone()
+    {
+        return new TargetBox
+        {
+            Fill = this.Fill,
+            OutlineSize = this.OutlineSize,
+            Visible = this.Visible,
+            Hoverable = this.Hoverable,
+            // Target is intentionally NOT copied, as it should be set per instance
+        };
+    }
 }

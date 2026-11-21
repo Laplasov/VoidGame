@@ -21,10 +21,27 @@ public abstract class UIElement
     public virtual bool Hoverable { get; set; } = true;
     public virtual bool Visible { get; set; } = true;
     public virtual bool Disabled { get; set; } = false;
-
+    public virtual bool Markable { get; set; } = false;
+    
+    public virtual bool IsMarked => MarkerBox != null;
+    public TargetBox MarkerBox = null;
+    private bool _isMarkBoxActive;
+    
+    public void Mark(TargetBox marker)
+    {
+        if (!Markable && _isMarkBoxActive) return;
+        marker.SetTarget(this);
+        MarkerBox = marker;
+    }
+    
+    public void Unmark() 
+    {
+        if (!Markable && _isMarkBoxActive) return;
+        MarkerBox = null;
+    }
     protected List<UIElement> Children = new List<UIElement>();
 
-    public int Index { get; set; } = -1;
+    public FocusIndex Index { get; set; } = FocusIndex.None;
 
     public void AddChild(UIElement child)
     {
@@ -35,13 +52,15 @@ public abstract class UIElement
     public abstract void UpdateLayout(Rect2 parentContent);
 
     protected virtual void Draw(SpriteBatcher batcher, FrameTime frameTime) { }
-
+    
     public void OnDraw(SpriteBatcher batcher, FrameTime frameTime)
     {
         if (Visible)
         {
             Draw(batcher, frameTime);
             ChildrenDraw(batcher, frameTime);
+            if (Markable && IsMarked && _isMarkBoxActive)
+                MarkerBox.OnDraw(batcher, frameTime);
         }
     }
 
@@ -53,9 +72,10 @@ public abstract class UIElement
         }
     }
 
-    public virtual UIElement TargetUpdate(TargetPack mouse)
+    public virtual UIElement TargetUpdate(TargetPack pack)
     {
-        bool isInside = mouse.IsInside(Bounds);
+        _isMarkBoxActive = pack.IsMarkerBoxActive;
+        bool isInside = pack.IsInside(Bounds);
         if (!isInside || !Visible || Disabled)
             return null;
 
@@ -63,7 +83,7 @@ public abstract class UIElement
         // The first child that returns a hit is the topmost visual element.
         for (int i = Children.Count - 1; i >= 0; i--)
         {
-            var hit = Children[i].TargetUpdate(mouse);
+            var hit = Children[i].TargetUpdate(pack);
             if (hit != null)
                 return hit; // A child was hit! Return it immediately.
         }
@@ -71,27 +91,31 @@ public abstract class UIElement
         return isInside && Hoverable ? this : null;
     }
 
-    public UIElement FindByIndex(int index)
+    public UIElement FindByIndex(string group, int index)
     {
-        if (index < 0)
+        if (index < 0 || !Visible || Disabled)
             return null;
-        if (Index == index)
+
+        if (Index.Group == group && Index.Value == index)
             return this;
 
         foreach (var child in Children)
         {
-            var found = child.FindByIndex(index);
+            var found = child.FindByIndex(group, index);
             if (found != null)
                 return found;
         }
         return null;
     }
 
-    public int MaxIndex()
+    public int MaxIndex(string group)
     {
-        int max = Index;
+        if (!Visible || Disabled)
+            return -1;
+
+        int max = Index.Group == group ? Index.Value : -1;
         foreach (var child in Children)
-            max = Math.Max(max, child.MaxIndex());
+            max = Math.Max(max, child.MaxIndex(group));
         return max;
     }
 
@@ -158,6 +182,14 @@ public abstract class UIElement<T> : UIElement
     public T SetHoverable(bool hoverable = true)
     {
         Hoverable = hoverable;
+        return (T)this;
+    }
+
+    public T SetIndex(int value) => SetIndex(FocusIndex.DefaultGroup, value);
+
+    public T SetIndex(string group, int value)
+    {
+        Index = new FocusIndex(group, value);
         return (T)this;
     }
 }
