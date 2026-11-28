@@ -1,6 +1,7 @@
 using Void.Engine.Graphics;
 using Void.Engine.Systems;
 using VoidGame.Shaders;
+using VoidGame.UI.Style;
 
 namespace VoidGame.UI.UIElements;
 
@@ -23,6 +24,7 @@ public class PanelProportions
 
 public class Panel : UIElement<Panel>
 {
+    
     public Rect2 OuterBounds { get; private set; }
 
     public PanelFills Fills { get; set; } =
@@ -68,29 +70,6 @@ public class Panel : UIElement<Panel>
         Prop.RoundedCorners = roundedCorners;
         return this;
     }
-
-    public Panel SetDock(Anchor anchor)
-    {
-        float x = anchor switch
-        {
-            Anchor.TopLeft or Anchor.MiddleLeft or Anchor.BottomLeft => 0f,
-            Anchor.TopCenter or Anchor.MiddleCenter or Anchor.BottomCenter => 0.5f - Size.X / 2f,
-            Anchor.TopRight or Anchor.MiddleRight or Anchor.BottomRight => 1f - Size.X,
-            _ => 0f,
-        };
-
-        float y = anchor switch
-        {
-            Anchor.TopLeft or Anchor.TopCenter or Anchor.TopRight => 0f,
-            Anchor.MiddleLeft or Anchor.MiddleCenter or Anchor.MiddleRight => 0.5f - Size.Y / 2f,
-            Anchor.BottomLeft or Anchor.BottomCenter or Anchor.BottomRight => 1f - Size.Y,
-            _ => 0f,
-        };
-
-        Position = new Vect2(x, y);
-        return this;
-    }
-
     private Vect4 ShadowOverhang()
     {
         return new Vect4(

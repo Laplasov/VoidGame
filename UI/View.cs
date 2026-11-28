@@ -92,6 +92,7 @@ public class View : ViewBase
         _scrollTest.Index = new FocusIndex(FocusIndex.DefaultGroup, 2);
         
         _panel.Clickable = true;
+        
         _scrollTest.Clickable = true;
 
         var imageBird = AssetManager.Instance.Load<Texture>("bird.png");
@@ -143,10 +144,4 @@ public class View : ViewBase
         Click(ClickTarget.Focused, actions.IsPressed("Space"));
     }
     
-    protected override void Announce(UIElement element, TargetEnum state) 
-    {
-        Console.WriteLine($"[UI Event] {element.GetType().Name}{element.Index.Value} -> {state}");
-        if(state == TargetEnum.Up)
-            ToggleMarker(element);
-    }
 }

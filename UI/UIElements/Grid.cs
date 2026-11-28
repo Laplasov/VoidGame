@@ -5,11 +5,11 @@ namespace VoidGame.UI.UIElements;
 
 public sealed class GridPlacement
 {
-    public UIElement Child { get; init; }
-    public int Row { get; init; }
-    public int Column { get; init; }
-    public int RowSpan { get; init; }
-    public int ColumnSpan { get; init; }
+    public UIElement Child { get; set; }
+    public int Row { get; set; }
+    public int Column { get; set; }
+    public int RowSpan { get; set; }
+    public int ColumnSpan { get; set; }
 }
 
 public class Grid : UIElement<Grid>

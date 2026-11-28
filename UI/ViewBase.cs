@@ -4,6 +4,8 @@ using Void.Engine.Inputs.Mouses;
 using Void.Engine.Systems;
 using VoidGame.Shaders;
 using VoidGame.UI.UIElements;
+using VoidGame.UI.Style;
+
 
 namespace VoidGame.UI;
 
@@ -15,6 +17,10 @@ public enum TargetEnum
     Unfocused,
     Hovered,
     Unhovered,
+    Marked,
+    Unmarked,
+    Disabled,
+    Enabled
 }
 public enum ClickTarget
 {
@@ -30,7 +36,7 @@ public class ViewBase
     protected TargetBox MarkBoxElement = new TargetBox().SetFill(Color.Purple).SetOutlineSize(2f);
     
     protected TargetBox CreateMark => MarkBoxElement.Clone();
-    private List<UIElement> _activeMarked = new List<UIElement>();
+    private readonly List<UIElement> _activeMarked = new List<UIElement>();
 
     protected bool IsHoverBoxActive = true;
     protected bool IsFocusBoxActive = true;
@@ -68,17 +74,18 @@ public class ViewBase
         marker ??= CreateMark; // only create one if the caller didn't pass a marker
         target.Mark(marker);
         _activeMarked.Add(target);
+        Announce(target, TargetEnum.Marked);
     }
     protected void RemoveAllMarkers()
     {
         foreach (var marked in _activeMarked)
-            marked.Unmark();
-        _activeMarked.Clear();
+            RemoveMarker(marked);
     }
     protected void RemoveMarker(UIElement target)
     {
         target.Unmark();
         _activeMarked.Remove(target);
+        Announce(target, TargetEnum.Unmarked);
     }
 
     protected virtual void DeltaUpdate(FrameTime frameTime)
@@ -108,8 +115,48 @@ public class ViewBase
         FocusGroup = group;
         CurrentFocusIndex = 0;
     }
-
-    protected virtual void Announce(UIElement element, TargetEnum state) { }
+    
+    public virtual void AnnounceExtantion(UIElement element, TargetEnum state){}
+    private void Announce(UIElement element, TargetEnum state) 
+    {
+        Console.WriteLine($"[UI Event] {element.GetType().Name}{element.Index.Value} -> {state}");
+        
+        switch (state)
+        {
+            case TargetEnum.Hovered:
+                element.SetStyleFlag(UiState.Hovered, true);
+                break;
+            case TargetEnum.Unhovered:
+                element.SetStyleFlag(UiState.Hovered, false);
+                break;
+            case TargetEnum.Down:
+                element.SetStyleFlag(UiState.Pressed, true);
+                break;
+            case TargetEnum.Up:
+                element.SetStyleFlag(UiState.Pressed, false);
+                break;
+            case TargetEnum.Focused:
+                element.SetStyleFlag(UiState.Focused, true);
+                break;
+            case TargetEnum.Unfocused:
+                element.SetStyleFlag(UiState.Focused, false);
+                break;
+            case TargetEnum.Marked:
+                element.SetStyleFlag(UiState.Marked, true);
+                break;
+            case TargetEnum.Unmarked:
+                element.SetStyleFlag(UiState.Marked, false);
+                break;
+            case TargetEnum.Disabled:
+                element.SetStyleFlag(UiState.Disabled, true);
+                break;
+            case TargetEnum.Enabled:
+                element.SetStyleFlag(UiState.Disabled, false);
+                break;
+                
+        }
+        AnnounceExtantion(element, state);
+    }
 
     protected TargetPack Target;
     public virtual void OnUpdate(FrameTime frameTime)
@@ -229,4 +276,5 @@ public class ViewBase
 
         return false;
     }
+    
 }

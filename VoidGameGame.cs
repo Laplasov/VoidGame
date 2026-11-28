@@ -28,7 +28,7 @@ public sealed class VoidGameGame(GameSettings setting) : Game(setting)
     private TransitionManager _transitionManager;
     private SaveLoadManager _saveLoadManager;
 
-    private View _view;
+    private StyleView _view;
 
     protected override void OnEnter()
     {
@@ -37,7 +37,7 @@ public sealed class VoidGameGame(GameSettings setting) : Game(setting)
         _camera = new Camera();
         _cameraMovement = new CameraMovement(_camera);
 
-        _view = new View();
+        _view = new StyleView();
 
         var playerLayer = _levelManager.Level.Layers.FirstOrDefault(l =>
             l.Type == LDtkLayerType.Entities

@@ -31,7 +31,7 @@ public class Bar : UIElement<Bar>
         Hoverable = false;
     }
 
-    public StackDirection Direction { get; }
+    public StackDirection Direction { get; set; }
 
     /// <summary>Mode for layers that don't set their own.</summary>
     public BarMode Mode { get; set; } = BarMode.Stretch;

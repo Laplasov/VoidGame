@@ -1,7 +1,21 @@
 using Void.Engine.Graphics;
 using Void.Engine.Systems;
+using VoidGame.UI.Style;
 
 namespace VoidGame.UI.UIElements;
+
+public enum Anchor
+{
+    TopLeft,
+    TopCenter,
+    TopRight,
+    MiddleLeft,
+    MiddleCenter,
+    MiddleRight,
+    BottomLeft,
+    BottomCenter,
+    BottomRight,
+}
 
 public abstract class UIElement
 {
@@ -9,9 +23,13 @@ public abstract class UIElement
 
     private readonly ClipStack _ownClips = new();
     protected ClipStack Clips => Parent?.Clips ?? _ownClips;
+    
+    public abstract void ApplyState(UiState state);
+    
+    public virtual void SetStyleFlag(UiState flag, bool on) { }
 
     public virtual float MeasureHeight(float parentWidth) => -1f;
-
+    
     public Vect2 Position { get; set; } = Vect2.Zero;
     public Vect2 Size { get; set; } = Vect2.Zero;
     public Rect2 Content { get; protected set; }
@@ -27,6 +45,36 @@ public abstract class UIElement
     public TargetBox MarkerBox = null;
     private bool _isMarkBoxActive;
     
+    protected List<UIElement> Children = new List<UIElement>();
+    public FocusIndex Index { get; set; } = FocusIndex.None;
+    
+    public virtual void RefreshAllStyles()
+    {
+        foreach (var child in Children)
+            child.RefreshAllStyles();
+    }
+    
+    public void SetDock(Anchor anchor)
+    {
+        float x = anchor switch
+        {
+            Anchor.TopLeft or Anchor.MiddleLeft or Anchor.BottomLeft => 0f,
+            Anchor.TopCenter or Anchor.MiddleCenter or Anchor.BottomCenter => 0.5f - Size.X / 2f,
+            Anchor.TopRight or Anchor.MiddleRight or Anchor.BottomRight => 1f - Size.X,
+            _ => 0f,
+        };
+
+        float y = anchor switch
+        {
+            Anchor.TopLeft or Anchor.TopCenter or Anchor.TopRight => 0f,
+            Anchor.MiddleLeft or Anchor.MiddleCenter or Anchor.MiddleRight => 0.5f - Size.Y / 2f,
+            Anchor.BottomLeft or Anchor.BottomCenter or Anchor.BottomRight => 1f - Size.Y,
+            _ => 0f,
+        };
+
+        Position = new Vect2(x, y);
+    }
+    
     public void Mark(TargetBox marker)
     {
         if (!Markable && _isMarkBoxActive) return;
@@ -39,9 +87,6 @@ public abstract class UIElement
         if (!Markable && _isMarkBoxActive) return;
         MarkerBox = null;
     }
-    protected List<UIElement> Children = new List<UIElement>();
-
-    public FocusIndex Index { get; set; } = FocusIndex.None;
 
     public void AddChild(UIElement child)
     {
@@ -161,9 +206,26 @@ public abstract class UIElement
 public abstract class UIElement<T> : UIElement
     where T : UIElement<T>
 {
+    public StyleSet<T> Styles { get; set; }
+    
+    public override void RefreshAllStyles()
+    {
+        Styles?.Refresh((T)this);
+        base.RefreshAllStyles();
+    }
+
+    public override void ApplyState(UiState state) => Styles?.SetState((T)this, state);
+    public override void SetStyleFlag(UiState flag, bool on) => Styles?.SetFlag((T)this, flag, on);
+    
+    new public T SetDock(Anchor anchor)
+    {
+        base.SetDock(anchor);
+        return (T)this;
+    }
+    
     public T SetPosition(Vect2 position)
     {
-        Position = position; //CheckPercentage(position);
+        Position = position; 
         return (T)this;
     }
 
@@ -192,4 +254,5 @@ public abstract class UIElement<T> : UIElement
         Index = new FocusIndex(group, value);
         return (T)this;
     }
+
 }
