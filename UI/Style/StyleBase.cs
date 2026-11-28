@@ -14,11 +14,11 @@ public abstract record class StyleBase<TElement> where TElement : UIElement
 
     public virtual void SetValues(TElement element)
     {
+        element.Size = Size;
         if(Anchor.HasValue)
             element.SetDock(Anchor.Value);
         else
             element.Position = Position;
-        element.Size = Size;
     }
 }
 

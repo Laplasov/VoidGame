@@ -83,14 +83,12 @@ public class StyleView : ViewBase
             },
         };
         
-    panel = new Panel()
-        .SetFills(Color.Blue, Color.Black, Color.Cyan, Color.Green).SetIndex(1); 
-
-    panel.Styles = panelStyles; // Assign the style set!
+    panel = new Panel{ Styles = panelStyles }.SetIndex(1); 
+    var new_panel = new Panel().SetIndex(2); 
     panel.Clickable = true;
     
     RootElement.AddChild(panel);
-        
+    RootElement.AddChild(new_panel);
     }
      protected override void UpdateExtension(FrameTime frameTime)
     {
@@ -103,6 +101,4 @@ public class StyleView : ViewBase
         if (actions.IsJustPressed("Down"))
             FocusNext(-1);
     }
-    
-
 }

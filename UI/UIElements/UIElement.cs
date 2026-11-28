@@ -45,6 +45,9 @@ public abstract class UIElement
     public TargetBox MarkerBox = null;
     private bool _isMarkBoxActive;
     
+    public Rect2? HoverLock { get; set; }
+    public Rect2 ActiveHitRect => HoverLock ?? Bounds;
+    
     protected List<UIElement> Children = new List<UIElement>();
     public FocusIndex Index { get; set; } = FocusIndex.None;
     
@@ -120,7 +123,7 @@ public abstract class UIElement
     public virtual UIElement TargetUpdate(TargetPack pack)
     {
         _isMarkBoxActive = pack.IsMarkerBoxActive;
-        bool isInside = pack.IsInside(Bounds);
+        bool isInside = pack.IsInside(ActiveHitRect);
         if (!isInside || !Visible || Disabled)
             return null;
 
@@ -170,10 +173,10 @@ public abstract class UIElement
             return null;
 
         bool isInside =
-            mousePos.X >= Bounds.X
-            && mousePos.X <= Bounds.X + Bounds.Width
-            && mousePos.Y >= Bounds.Y
-            && mousePos.Y <= Bounds.Y + Bounds.Height;
+            mousePos.X >= ActiveHitRect.X
+            && mousePos.X <= ActiveHitRect.X + ActiveHitRect.Width
+            && mousePos.Y >= ActiveHitRect.Y
+            && mousePos.Y <= ActiveHitRect.Y + ActiveHitRect.Height;
 
         if (!isInside)
             return null;
@@ -206,7 +209,17 @@ public abstract class UIElement
 public abstract class UIElement<T> : UIElement
     where T : UIElement<T>
 {
-    public StyleSet<T> Styles { get; set; }
+    private StyleSet<T> _styles;
+
+    public StyleSet<T> Styles
+    {
+        get => _styles;
+        init
+        {
+            _styles = value;
+            value?.Refresh((T)this); 
+        }
+    }
     
     public override void RefreshAllStyles()
     {

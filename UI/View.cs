@@ -17,6 +17,7 @@ namespace VoidGame.UI;
 
 public class View : ViewBase
 {
+    /*
     private Panel _panel;
     private Panel _childPanel;
 
@@ -143,5 +144,5 @@ public class View : ViewBase
         Click(ClickTarget.Hovered, Target.IsMouseDown);
         Click(ClickTarget.Focused, actions.IsPressed("Space"));
     }
-    
+    */
 }

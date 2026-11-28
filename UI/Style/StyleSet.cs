@@ -87,6 +87,11 @@ public sealed class StyleSet<T> where T : UIElement
             return;
 
         var style = GetStyle(newActive);
+        
+        if (newActive == UiState.Normal)
+            element.HoverLock = null;
+        else if (element.HoverLock == null)
+            element.HoverLock = element.Bounds;
 
         if (StyleTransition.TryGetValue(new StyleTransitionPair(_active, newActive), out var transition))
             transition(element, style);
